@@ -3,8 +3,9 @@ import {
 	useStoreProductByHandle,
 } from "@colossal-sh/storefront-sdk";
 import { useParams } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingBag } from "lucide-react";
 import { Button } from "#/components/ui/button";
+import { useAsyncAction } from "#/hooks/use-async-action";
 import { STORE_UID } from "#/lib/constants";
 
 export function ProductAddToCart() {
@@ -12,6 +13,9 @@ export function ProductAddToCart() {
 	const { data } = useStoreProductByHandle(STORE_UID, handle);
 	const { addItem } = useCartContext();
 	const product = data?.productByHandle;
+	const { pending: adding, run: handleClick } = useAsyncAction(() => {
+		if (product) return addItem(product.uid);
+	});
 
 	if (!product) return null;
 
@@ -19,11 +23,16 @@ export function ProductAddToCart() {
 		<div>
 			<Button
 				size="lg"
+				disabled={adding}
 				className="w-full gap-2 text-sm cursor-pointer"
-				onClick={() => addItem(product.uid)}
+				onClick={handleClick}
 			>
-				<ShoppingBag className="h-4 w-4" />
-				Add to Bag
+				{adding ? (
+					<Loader2 className="h-4 w-4 animate-spin" />
+				) : (
+					<ShoppingBag className="h-4 w-4" />
+				)}
+				{adding ? "Adding…" : "Add to Bag"}
 			</Button>
 		</div>
 	);

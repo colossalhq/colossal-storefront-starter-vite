@@ -1,8 +1,15 @@
 import type { SimpleProduct } from "@colossal-sh/storefront-sdk";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Plus, ShoppingBag } from "lucide-react";
+import {
+	ChevronLeft,
+	ChevronRight,
+	Loader2,
+	Plus,
+	ShoppingBag,
+} from "lucide-react";
 import { useCallback, useState } from "react";
 import { Button } from "#/components/ui/button";
+import { useAsyncAction } from "#/hooks/use-async-action";
 import { formatSimpleProductPrice } from "#/lib/utils";
 
 export type CardHoverEffect = "lift" | "shadow";
@@ -12,7 +19,7 @@ export type CardCarousel = "none" | "hover";
 
 export interface ProductCardProps {
 	product: SimpleProduct;
-	onAddToCart?: (productUid: string) => void;
+	onAddToCart?: (productUid: string) => void | Promise<void>;
 	index?: number;
 	hoverEffect?: CardHoverEffect;
 	cartButton?: CardCartButton;
@@ -34,6 +41,9 @@ export function ProductCard({
 	const [failed, setFailed] = useState<Set<string>>(() => new Set());
 	const allFailed = images.length > 0 && failed.size >= images.length;
 	const showFallback = images.length === 0 || allFailed;
+	const { pending: adding, run: handleAddToCart } = useAsyncAction(() =>
+		onAddToCart?.(product.uid),
+	);
 
 	const prev = useCallback(
 		(e: React.MouseEvent) => {
@@ -169,14 +179,16 @@ export function ProductCard({
 								<button
 									type="button"
 									data-editor-ignore
-									className="absolute inset-x-0 bottom-0 flex translate-y-0 cursor-pointer items-center justify-center bg-primary py-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground transition-transform duration-300 ease-out hover:opacity-90 md:translate-y-full md:group-hover:translate-y-0"
+									disabled={adding}
+									className="absolute inset-x-0 bottom-0 flex translate-y-0 cursor-pointer items-center justify-center gap-2 bg-primary py-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground transition-transform duration-300 ease-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 md:translate-y-full md:group-hover:translate-y-0"
 									onClick={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
-										onAddToCart?.(product.uid);
+										handleAddToCart();
 									}}
 								>
-									Add to Bag
+									{adding && <Loader2 className="h-3 w-3 animate-spin" />}
+									{adding ? "Adding…" : "Add to Bag"}
 								</button>
 							)}
 						</>
@@ -248,11 +260,16 @@ export function ProductCard({
 									variant="outline"
 									size="sm"
 									data-editor-ignore
+									disabled={adding}
 									className="cursor-pointer gap-2 border-primary/35 bg-background/90 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-secondary"
-									onClick={() => onAddToCart?.(product.uid)}
+									onClick={handleAddToCart}
 								>
-									<ShoppingBag className="h-3.5 w-3.5" />
-									Add to Bag
+									{adding ? (
+										<Loader2 className="h-3.5 w-3.5 animate-spin" />
+									) : (
+										<ShoppingBag className="h-3.5 w-3.5" />
+									)}
+									{adding ? "Adding…" : "Add to Bag"}
 								</Button>
 							)}
 
@@ -261,11 +278,16 @@ export function ProductCard({
 									variant="ghost"
 									size="sm"
 									data-editor-ignore
+									disabled={adding}
 									className="cursor-pointer gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
-									onClick={() => onAddToCart?.(product.uid)}
+									onClick={handleAddToCart}
 								>
-									<CartIcon className="h-3.5 w-3.5" />
-									Add
+									{adding ? (
+										<Loader2 className="h-3.5 w-3.5 animate-spin" />
+									) : (
+										<CartIcon className="h-3.5 w-3.5" />
+									)}
+									{adding ? "Adding…" : "Add"}
 								</Button>
 							)}
 
@@ -274,11 +296,16 @@ export function ProductCard({
 									variant="ghost"
 									size="icon-sm"
 									data-editor-ignore
+									disabled={adding}
 									className="cursor-pointer text-muted-foreground hover:text-foreground"
-									onClick={() => onAddToCart?.(product.uid)}
+									onClick={handleAddToCart}
 									aria-label="Add to cart"
 								>
-									<CartIcon className="h-4 w-4" />
+									{adding ? (
+										<Loader2 className="h-4 w-4 animate-spin" />
+									) : (
+										<CartIcon className="h-4 w-4" />
+									)}
 								</Button>
 							)}
 						</div>

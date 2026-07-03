@@ -9,7 +9,7 @@ import { ProductCard } from "./product-card";
 
 interface ProductGridProps {
 	products: SimpleProduct[];
-	onAddToCart?: (productUid: string) => void;
+	onAddToCart?: (productUid: string) => void | Promise<void>;
 	hoverEffect?: CardHoverEffect;
 	cartButton?: CardCartButton;
 	cartButtonIcon?: CardCartButtonIcon;
